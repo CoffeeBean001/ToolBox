@@ -4,7 +4,7 @@
         Title="快捷收纳盒"
         Width="1000" Height="680"
         WindowStyle="None" AllowsTransparency="True" Background="#01000000"
-        ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        ResizeMode="NoResize" ShowInTaskbar="False"
         WindowStartupLocation="CenterScreen"
         FontFamily="Microsoft YaHei UI"
         TextOptions.TextFormattingMode="Display"
@@ -14,21 +14,25 @@
 
     <Window.Resources>
 
-        <!-- 卡片右键菜单 -->
-        <ContextMenu x:Key="ItemMenu" Opened="ItemMenu_Opened" Closed="ItemMenu_Closed">
+        <!-- 卡片右键菜单（打开时按目标是「项目」还是「分组」动态显隐 / 插入分组项） -->
+        <ContextMenu x:Key="ItemMenu" Opened="ItemMenu_Opened">
             <MenuItem Header="打开" Click="MenuOpen_Click" InputGestureText="双击" />
             <MenuItem Header="以管理员身份运行" Tag="admin" Click="MenuRunAsAdmin_Click" />
-            <MenuItem Header="打开所在位置" Click="MenuLocate_Click" />
-            <Separator />
-            <MenuItem Header="更换图标…" Click="MenuChangeIcon_Click" />
-            <MenuItem Header="从文件提取图标…" Click="MenuExtractIcon_Click" />
+            <MenuItem Header="打开所在位置" Tag="itemOnly" Click="MenuLocate_Click" />
+            <Separator Tag="itemOnly" />
+            <MenuItem Header="更换图标…" Tag="itemOnly" Click="MenuChangeIcon_Click" />
+            <MenuItem Header="从文件提取图标…" Tag="itemOnly" Click="MenuExtractIcon_Click" />
             <MenuItem Header="重命名…" Click="MenuRename_Click" />
-            <MenuItem Header="编辑启动参数…" Click="MenuArguments_Click" />
-            <Separator />
+            <MenuItem Header="编辑启动参数…" Tag="itemOnly" Click="MenuArguments_Click" />
+            <Separator Tag="moveSep" />
+            <MenuItem Header="移出分组" Tag="ungroupOnly" Click="MenuUngroup_Click" />
+            <Separator Tag="orderSep" />
             <MenuItem Header="上移" Click="MenuMoveUp_Click" />
             <MenuItem Header="下移" Click="MenuMoveDown_Click" />
-            <Separator />
-            <MenuItem Header="从收纳中移除" Click="MenuRemove_Click" />
+            <Separator Tag="groupOnly" />
+            <MenuItem Header="解散分组（项目回到主界面）" Tag="groupOnly" Click="MenuDissolveGroup_Click" />
+            <Separator Tag="itemOnly" />
+            <MenuItem Header="从收纳中移除" Tag="itemOnly" Click="MenuRemove_Click" />
         </ContextMenu>
 
         <!-- 单个卡片 -->
@@ -63,14 +67,29 @@
         </Style>
 
         <DataTemplate x:Key="TileTemplate">
-            <StackPanel Width="96" Height="98" Background="Transparent">
-                <Image Source="{Binding IconSource}" Width="52" Height="52"
-                       RenderOptions.BitmapScalingMode="HighQuality" />
+            <StackPanel Width="96" Height="106" Background="Transparent">
+                <Grid Width="60" Height="60" HorizontalAlignment="Center">
+                    <Image Source="{Binding IconSource}" Width="56" Height="56"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <Border x:Name="GroupBadge" Visibility="Collapsed"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                            MinWidth="18" Height="18" CornerRadius="9" Background="{StaticResource AccentBrush}"
+                            Padding="5,0" Margin="0,0,-2,-2">
+                        <TextBlock Text="{Binding ChildCount}" FontSize="10" Foreground="White"
+                                   FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                </Grid>
                 <TextBlock Text="{Binding Name}" FontSize="11.5" TextAlignment="Center"
                            TextWrapping="Wrap" MaxHeight="32" LineHeight="15"
                            LineStackingStrategy="BlockLineHeight" TextTrimming="CharacterEllipsis"
-                           Margin="0,8,0,0" Foreground="{StaticResource SubTextBrush}" />
+                           Margin="0,6,0,0" Foreground="{StaticResource SubTextBrush}" />
             </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Kind}" Value="Group">
+                    <Setter TargetName="GroupBadge" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
         </DataTemplate>
 
     </Window.Resources>
@@ -106,8 +125,16 @@
                            RenderOptions.BitmapScalingMode="HighQuality" />
 
                     <StackPanel Grid.Column="1" Margin="12,0,16,0" VerticalAlignment="Center">
-                        <TextBlock Text="快捷收纳盒" FontSize="15.5" FontWeight="SemiBold" />
-                        <TextBlock x:Name="SubTitle" Text="Ctrl + M 唤醒 / 隐藏"
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="BackButton" Style="{StaticResource IconButton}" Width="26" Height="26"
+                                    Margin="0,0,4,0" Visibility="Collapsed" Click="BackButton_Click"
+                                    ToolTip="返回主界面（Esc）">
+                                <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="11" />
+                            </Button>
+                            <TextBlock x:Name="TitleText" Text="快捷收纳盒" FontSize="15.5" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock x:Name="SubTitle" Text="Ctrl + X 唤醒 / 隐藏"
                                    FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
                     </StackPanel>
 
@@ -148,9 +175,17 @@
                                     <MenuItem Header="添加文件夹…" Click="MenuAddFolder_Click" />
                                     <MenuItem Header="添加文件…" Click="MenuAddFile_Click" />
                                     <Separator />
+                                    <MenuItem Header="新建分组…" Click="MenuNewGroup_Click" />
+                                    <MenuItem Header="识别本机已安装应用…" Click="MenuInstalledApps_Click" />
+                                    <Separator />
                                     <MenuItem Header="打开图标库文件夹" Click="MenuOpenIcons_Click" />
                                 </ContextMenu>
                             </Button.ContextMenu>
+                        </Button>
+
+                        <Button x:Name="NewGroupButton" Style="{StaticResource IconButton}"
+                                Margin="0,0,2,0" Click="NewGroupButton_Click" ToolTip="新建分组">
+                            <TextBlock Text="&#xE8F4;" FontFamily="Segoe MDL2 Assets" FontSize="14" />
                         </Button>
 
                         <Button x:Name="SettingsButton" Style="{StaticResource IconButton}"
@@ -174,7 +209,10 @@
                              ItemContainerStyle="{StaticResource TileContainer}"
                              ItemTemplate="{StaticResource TileTemplate}"
                              SelectionMode="Single"
-                             KeyDown="ItemsList_KeyDown">
+                             KeyDown="ItemsList_KeyDown"
+                             PreviewMouseLeftButtonDown="ItemsList_PreviewMouseLeftButtonDown"
+                             PreviewMouseMove="ItemsList_PreviewMouseMove"
+                             PreviewMouseLeftButtonUp="ItemsList_PreviewMouseLeftButtonUp">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <WrapPanel Orientation="Horizontal" />
@@ -186,9 +224,9 @@
                                 Visibility="Collapsed">
                         <Image x:Name="EmptyImage" Width="70" Height="70" HorizontalAlignment="Center"
                                RenderOptions.BitmapScalingMode="HighQuality" />
-                        <TextBlock Text="还没有收纳任何东西" FontSize="14" HorizontalAlignment="Center"
+                        <TextBlock x:Name="EmptyTitle" Text="还没有收纳任何东西" FontSize="14" HorizontalAlignment="Center"
                                    Margin="0,18,0,6" />
-                        <TextBlock Text="点右上角「添加」，或直接把文件 / 文件夹拖进来"
+                        <TextBlock x:Name="EmptyHint" Text="点右上角「添加」，或直接把文件 / 文件夹拖进来"
                                    FontSize="11.5" Foreground="{StaticResource MutedBrush}"
                                    HorizontalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
@@ -197,16 +235,42 @@
                             <Button Content="添加文件夹" Style="{StaticResource GhostButton}"
                                     Padding="16,0" Margin="0,0,8,0" Click="MenuAddFolder_Click" />
                             <Button Content="添加文件" Style="{StaticResource GhostButton}"
-                                    Padding="16,0" Click="MenuAddFile_Click" />
+                                    Padding="16,0" Margin="0,0,8,0" Click="MenuAddFile_Click" />
+                            <Button Content="新建分组" Style="{StaticResource GhostButton}"
+                                    Padding="16,0" Click="NewGroupButton_Click" />
                         </StackPanel>
                     </StackPanel>
+
+                    <!-- 拖拽排序的浮层：插入位置指示线 / 分组高亮 / 跟随鼠标的图标虚影 -->
+                    <Canvas x:Name="DragLayer" Panel.ZIndex="20" IsHitTestVisible="False">
+                        <Border x:Name="DropLine" Width="3" CornerRadius="1.5"
+                                Background="{StaticResource AccentBrush}" Visibility="Collapsed" />
+                        <Border x:Name="DropGroupBox" CornerRadius="13" BorderThickness="2"
+                                BorderBrush="{StaticResource AccentBrush}" Background="#223B7DF6"
+                                Visibility="Collapsed" />
+                        <Border x:Name="DragGhost" Width="84" Height="88" CornerRadius="12"
+                                Background="#F5F8FC" BorderBrush="{StaticResource Stroke}" BorderThickness="1"
+                                Opacity="0.92" Visibility="Collapsed">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="270"
+                                                  Opacity="0.18" Color="#31405A" />
+                            </Border.Effect>
+                            <StackPanel>
+                                <Image x:Name="GhostIcon" Width="42" Height="42" Margin="0,9,0,0"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <TextBlock x:Name="GhostName" FontSize="10.5" Margin="4,4,4,0"
+                                           TextAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Foreground="{StaticResource SubTextBrush}" />
+                            </StackPanel>
+                        </Border>
+                    </Canvas>
                 </Grid>
 
                 <!-- 底部状态 -->
                 <Grid Grid.Row="2" Margin="20,6,20,12">
                     <TextBlock x:Name="CountText" FontSize="11"
                                Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
-                    <TextBlock Text="双击打开 · 右键更多操作 · 拖入文件即可添加"
+                    <TextBlock Text="双击打开 · 拖拽排序 · 右键更多操作 · 拖入文件即可添加"
                                FontSize="11" Foreground="{StaticResource MutedBrush}"
                                HorizontalAlignment="Right" VerticalAlignment="Center" />
                 </Grid>

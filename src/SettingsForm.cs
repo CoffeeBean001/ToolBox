@@ -2,7 +2,7 @@
 // · 左侧是当前模块的子页，顶部是模块切换（目前「VBE 补全」「快捷收纳盒」；以后加功能
 //   只需往 Modules / ModulePages / ModulePageIds 里添一行）；
 // · VBE 板块：常用 / 快捷键 / 候选 / 外观 / 词库 五页（原有设置，保存/恢复默认逻辑不变）；
-// · 快捷收纳盒板块：收纳项管理（增删改、排序、换图标、失焦隐藏），改动立即保存。
+// · 快捷收纳盒板块：收纳项管理（增删改、排序、换图标、分组），改动立即保存。
 // ★保存只写"改过"的项；「恢复默认」= 把那行重新注释掉并写回模板默认值，不是删行
 //   （注释掉 = 用默认值，行上的中文说明要留着）。
 // ★绝大多数项即时生效（Settings 现读 + App.ReloadSettings）；只有候选窗字体/配色要重建样式。
@@ -68,7 +68,7 @@ namespace VbeComplete
         private readonly Action _onSaved;              // 设置保存后（App 重读 + 重画候选窗）
         private readonly Action _onWordBankChanged;    // 词库改动后（清候选池）
         private readonly Action _onQuickBoxChanged;    // 收纳盒数据改动后（让已经建好的收纳盒窗口重读）
-        private readonly Action _onOpenQuickBox;       // 「打开收纳盒」按钮（App 唤出 Ctrl+M 那个窗）
+        private readonly Action _onOpenQuickBox;       // 「打开收纳盒」按钮（App 唤出 Ctrl+X 那个窗）
 
         private readonly Font _uiFont;
         private readonly Font _boldFont;

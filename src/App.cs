@@ -25,7 +25,7 @@ namespace VbeComplete
         private readonly Engine _eng;
         private readonly PopupForm _popup = new PopupForm();
         private readonly Control _disp = new Control();
-        private QuickBoxHost _quickBox;           // 快捷收纳盒（原 QuickBox，Ctrl+M 唤出）
+        private QuickBoxHost _quickBox;           // 快捷收纳盒（原 QuickBox，Ctrl+X 唤出）
 
         private System.Windows.Forms.Timer _timer;
         private NotifyIcon _tray;
@@ -246,7 +246,7 @@ namespace VbeComplete
             // 顺序反过来会看到"已经登记了但菜单上没勾"。
             try { AutoStart.Sync(); } catch { }
 
-            // 快捷收纳盒：WPF 部分在这里初始化，全局热键 Ctrl+M 随之注册（不用等窗口第一次打开）。
+            // 快捷收纳盒：WPF 部分在这里初始化，全局热键 Ctrl+X 随之注册（不用等窗口第一次打开）。
             try
             {
                 QuickBoxHost.ExitRequested = () => RequestExit();
@@ -513,11 +513,27 @@ namespace VbeComplete
             var kb = (Native.KBDLLHOOKSTRUCT)Marshal.PtrToStructure(
                 lParam, typeof(Native.KBDLLHOOKSTRUCT));
 
+            int vk = (int)kb.vkCode;
+
+            // ---- 收纳盒（WPF 窗口）的 Esc 兜底 ----
+            // 合并进 VbeComplete 后，收纳盒窗口跑在 WinForms 的消息循环上：中文输入法 /
+            // 消息泵会把发往 WPF 窗口的 Esc keydown 直接吃掉（窗口过程只收得到 keyup），
+            // WPF 的 PreviewKeyDown 一次都不会触发。所以在系统级钩子上补一道：
+            // 前台正是收纳盒主窗口、按的是裸 Esc ⇒ 转给收纳盒（分组里返回主界面 / 主界面隐藏）。
+            // 刻意放在"注入键过滤"之前：这条不依赖键是不是硬件按下的，只看前台窗口是谁；
+            // VBE 自己补发的键都发生在 VBE 前台，不会被这里接走。
+            if (isDown && vk == Native.VK_ESCAPE &&
+                !Native.Down(Native.VK_CONTROL) && !Native.Down(Native.VK_MENU) &&
+                !Native.Down(Native.VK_SHIFT) &&
+                !Native.Down(Native.VK_LWIN) && !Native.Down(Native.VK_RWIN))
+            {
+                var qb = _quickBox;
+                if (qb != null && qb.HandleEscapeFromHook()) return Swallow(vk);
+            }
+
             // 注入的键（我们自己发的空格/括号/回车）不算"用户按键"：否则会自己触发自己。
             if ((kb.flags & Native.LLKHF_INJECTED) != 0)
                 return Native.CallNextHookEx(_hookHandle, nCode, wParam, lParam);
-
-            int vk = (int)kb.vkCode;
 
             // ---- keyup：跟被吞掉的 keydown 配对的也一起吞 ----
             // 只吞 keydown 的话，VBE 会收到一个没有 down 的 up（Ctrl+D / Ctrl+K 这类会被

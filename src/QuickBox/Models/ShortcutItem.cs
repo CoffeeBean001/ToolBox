@@ -12,7 +12,9 @@ namespace QuickBox.Models
     {
         App,
         Folder,
-        File
+        File,
+        /// <summary>界面上的分组卡片（只在内存里生成，不写进 data.json 的 Items）</summary>
+        Group
     }
 
     public class ShortcutItem : INotifyPropertyChanged
@@ -20,6 +22,7 @@ namespace QuickBox.Models
         private string _name = string.Empty;
         private string? _icon;
         private BitmapImage? _iconSource;
+        private int _childCount;
 
         public string Id { get; set; } = Guid.NewGuid().ToString("N");
 
@@ -35,6 +38,9 @@ namespace QuickBox.Models
         public string? Arguments { get; set; }
 
         public ItemKind Kind { get; set; } = ItemKind.File;
+
+        /// <summary>所属分组 Id；null / 空 = 直接在收纳盒主界面（未分组）</summary>
+        public string? GroupId { get; set; }
 
         /// <summary>图标路径（相对程序目录，或以 icons/ 开头）</summary>
         public string? Icon
@@ -53,6 +59,35 @@ namespace QuickBox.Models
             set { if (!ReferenceEquals(_iconSource, value)) { _iconSource = value; Raise(); } }
         }
 
+        /// <summary>分组卡片里显示的项目数（只用于界面）</summary>
+        [JsonIgnore]
+        public int ChildCount
+        {
+            get => _childCount;
+            set { if (_childCount != value) { _childCount = value; Raise(); } }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        public void Raise([CallerMemberName] string? name = null)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
+    /// <summary>收纳盒里的分组（像手机桌面上的文件夹）：只存名字，成员关系记在 ShortcutItem.GroupId 上。</summary>
+    public class ShortcutGroup : INotifyPropertyChanged
+    {
+        private string _name = string.Empty;
+
+        public string Id { get; set; } = Guid.NewGuid().ToString("N");
+
+        public string Name
+        {
+            get => _name;
+            set { if (_name != value) { _name = value; Raise(); } }
+        }
+
+        public string? Note { get; set; }
+
         public event PropertyChangedEventHandler? PropertyChanged;
 
         public void Raise([CallerMemberName] string? name = null)
@@ -61,7 +96,6 @@ namespace QuickBox.Models
 
     public class AppSettings
     {
-        public bool HideOnBlur { get; set; } = true;
         public double? LastX { get; set; }
         public double? LastY { get; set; }
     }
@@ -69,6 +103,10 @@ namespace QuickBox.Models
     public class AppData
     {
         public List<ShortcutItem> Items { get; set; } = new();
+
+        /// <summary>分组（顺序即主界面上的排列顺序）</summary>
+        public List<ShortcutGroup> Groups { get; set; } = new();
+
         public AppSettings Settings { get; set; } = new();
     }
 }

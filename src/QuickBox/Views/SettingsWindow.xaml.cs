@@ -11,14 +11,10 @@ namespace QuickBox.Views
 {
     public partial class SettingsWindow : Window
     {
-        public bool HideOnBlur { get; private set; }
-
         public SettingsWindow(AppSettings settings)
         {
             InitializeComponent();
 
-            HideOnBlur = settings.HideOnBlur;
-            HideOnBlurCheck.IsChecked = settings.HideOnBlur;
             AutoStartCheck.IsChecked = AutoStart.IsRegistered(out _);
             IconsPathText.Text = AppPaths.IconsDir;
         }
@@ -54,7 +50,6 @@ namespace QuickBox.Views
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
 
-            HideOnBlur = HideOnBlurCheck.IsChecked == true;
             DialogResult = true;
         }
 

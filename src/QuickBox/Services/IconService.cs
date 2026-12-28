@@ -1,8 +1,12 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Windows;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using QuickBox.Models;
 
@@ -48,10 +52,78 @@ namespace QuickBox.Services
             string name = kind switch
             {
                 ItemKind.Folder => "folder.png",
+                ItemKind.Group => "folder.png",
                 ItemKind.App => "window.png",
                 _ => "file-earmark.png"
             };
             return LoadBitmap("icons/" + name) ?? LoadBitmap("app.png");
+        }
+
+        /// <summary>
+        /// 分组卡片的预览图：圆角浅蓝底 + 2×2 小图标，像手机桌面上的文件夹。
+        /// 分组为空时中间放一个文件夹图标。
+        /// </summary>
+        public static BitmapImage? CreateGroupPreview(IEnumerable<BitmapImage?> icons)
+        {
+            try
+            {
+                const int size = 128;
+                var dv = new DrawingVisual();
+                using (var dc = dv.RenderOpen())
+                {
+                    var bg = new SolidColorBrush(Color.FromRgb(0xEE, 0xF3, 0xFB));
+                    var stroke = new SolidColorBrush(Color.FromRgb(0xD4, 0xDF, 0xF0));
+                    bg.Freeze();
+                    stroke.Freeze();
+                    dc.DrawRoundedRectangle(bg, new Pen(stroke, 2), new Rect(1, 1, size - 2, size - 2), 30, 30);
+
+                    var list = icons == null
+                        ? new List<BitmapImage?>()
+                        : icons.Where(i => i != null).Take(4).ToList();
+
+                    if (list.Count == 0)
+                    {
+                        var folder = LoadBitmap("icons/folder.png", 128);
+                        if (folder != null) dc.DrawImage(folder, new Rect(32, 32, 64, 64));
+                    }
+                    else
+                    {
+                        const double pad = 18, gap = 10;
+                        double cell = (size - pad * 2 - gap) / 2;
+                        for (int i = 0; i < list.Count; i++)
+                        {
+                            int row = i / 2, col = i % 2;
+                            var rect = new Rect(pad + col * (cell + gap), pad + row * (cell + gap), cell, cell);
+                            dc.PushClip(new RectangleGeometry(rect, 9, 9));
+                            dc.DrawImage(list[i]!, rect);
+                            dc.Pop();
+                        }
+                    }
+                }
+
+                var rtb = new RenderTargetBitmap(size, size, 96, 96, PixelFormats.Pbgra32);
+                rtb.Render(dv);
+                rtb.Freeze();
+
+                var encoder = new PngBitmapEncoder();
+                encoder.Frames.Add(BitmapFrame.Create(rtb));
+                using var ms = new MemoryStream();
+                encoder.Save(ms);
+                ms.Position = 0;
+
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.StreamSource = ms;
+                bmp.EndInit();
+                bmp.Freeze();
+                return bmp;
+            }
+            catch (Exception ex)
+            {
+                AppPaths.Log("生成分组预览图失败: " + ex.Message);
+                return null;
+            }
         }
 
         /// <summary>从目标文件/文件夹提取图标，保存为 png，返回存储路径（相对数据目录）。</summary>

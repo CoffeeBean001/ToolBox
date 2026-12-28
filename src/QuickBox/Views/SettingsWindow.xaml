@@ -33,12 +33,11 @@
 
                 <StackPanel Grid.Row="1" Margin="22,10,22,0">
                     <CheckBox x:Name="AutoStartCheck" Content="开机自动启动（登录 Windows 后自动运行）" />
-                    <CheckBox x:Name="HideOnBlurCheck" Content="失去焦点时自动隐藏" Margin="0,14,0,0" />
 
                     <Border Height="1" Background="{StaticResource StrokeSoft}" Margin="0,18,0,16" />
 
                     <TextBlock Text="唤醒快捷键" FontSize="12" Foreground="{StaticResource MutedBrush}" />
-                    <TextBlock Text="Ctrl + M" FontSize="13.5" Margin="0,6,0,0" />
+                    <TextBlock Text="Ctrl + X" FontSize="13.5" Margin="0,6,0,0" />
 
                     <TextBlock Text="图标库文件夹" FontSize="12" Foreground="{StaticResource MutedBrush}"
                                Margin="0,16,0,0" />
