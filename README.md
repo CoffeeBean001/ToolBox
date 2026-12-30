@@ -41,7 +41,7 @@ Windows 上给 **VBA 编辑器（VBE）** 用的代码补全与输入辅助工�
 - 按 `Ctrl+X` 全局唤出 / 收起（也可点主界面上方的「打开收纳盒 (Ctrl+X)」）：把常用的**软件 / 文件夹 / 文件**收进一个小窗口，双击图标即打开
   （打开项目 / 以管理员身份运行 / 打开所在位置后窗口都**不会**自动收起，只有 `Ctrl+X`、`Esc` 或右上角按钮才会收起）
 - 小窗是普通窗口，**不会一直置顶**：切到别的程序后它会被正常盖住；此时再按 `Ctrl+X` 会先把它提到前面，
-  已在前台时按 `Ctrl+X` 才收起
+  已在前台时按 `Ctrl+X` 才收起；**小窗打开期间会在 Windows 任务栏显示图标**，收起后图标随之消失
 - 不往托盘加菜单项也不加图标；`Esc` 返回上一层 / 隐藏（分组里先回主界面，主界面再按才隐藏）、
   `Ctrl+F` 聚焦搜索框、`Enter` 或双击打开选中项、`↑/↓` 移动
 - 右上角「添加」可选应用程序 / 文件夹 / 文件，也支持把文件、文件夹直接拖进窗口
@@ -107,19 +107,35 @@ DB Browser for SQLite 之类的工具改也可以，那种改法要重启程序�
 
 ## 结构
 
+同一个项目（`src/VbeComplete.csproj`），源码按功能区放进两个文件夹，共用入口 / 宿主 / 基础设施留在 `src/` 根目录：
+
 ```
-src/          C# 源码（WinForms + 托盘 + WPF 收纳盒，发布为 exe + dll）
-  SettingsForm.cs        主界面：顶部分板块（VBE 补全 / 快捷收纳盒）+ 左侧子页
-  SettingsForm.QuickBox.cs   主界面「快捷收纳盒」板块（收纳项 / 分组增删改，直接读写 data.json）
-  QuickBoxIconPickerForm.cs  主界面「更换图标…」用的 WinForms 图标库选择框
-  QuickBoxInstalledAppsForm.cs  「识别本机已安装应用」对话框（WinForms，勾选 / 搜索 / 选分组 / 批量导入）
-  QuickBox/   快捷收纳盒（原 QuickBox）的 WPF 界面、模型、服务、图标库（发布时拷到 exe 旁边）
-    Services/InstalledAppScanner.cs  扫描开始菜单 + 卸载注册表得到已安装应用清单（带去重与噪声过滤）
-  QuickBoxHost.cs   把 WPF 收纳盒挂进 WinForms 主循环：Ctrl+X 热键、按需建窗、Esc 兜底转发、退出清理
+src/
+  VbeCompletion/       「VBA 提示词 / VBE 补全」功能区
+    Engine.cs / Rules.cs / Parser.cs / Scope.cs / Fuzzy.cs   补全触发、规则、词法与作用域、模糊匹配
+    VbeBackend.cs / ComCtx.cs / ComCall.cs / CaretMapper.cs  VBE COM 读取与上下文、行列↔字符换算
+    Editing.cs / Commands.cs / HotkeyMap.cs / Switches.cs    输入辅助（缩进 / 配对 / 收尾）、快捷键命令与开关
+    PopupForm.cs / Recent.cs / BuiltinTables.g.cs / VbaBuiltins.cs   候选窗、最近使用排序、内建词表
+    SnippetForm.cs / SnippetStore.cs / VbaTrust.cs           代码片段窗（Ctrl+Q）、片段库、VBA 工程访问信任
+    WordBank.cs / WordLibrary.cs / WordEditForm.cs           关键字 / 函数词库与编辑窗口
+  QuickBox/            「快捷收纳盒」功能区
+    MainWindow.xaml(.cs) / Views/ / Themes/   收纳盒小窗与弹窗、样式主题（WPF）
+    Models/ / Services/                     数据模型与本地服务
+      Services/InstalledAppScanner.cs       扫描开始菜单 + 卸载注册表得到已安装应用清单（带去重与噪声过滤）
+    QuickBoxHost.cs                         把 WPF 收纳盒挂进 WinForms 主循环：Ctrl+X 热键、按需建窗、Esc 兜底转发、退出清理
+    SettingsForm.QuickBox.cs                主界面「快捷收纳盒」板块（收纳项 / 分组增删改，直接读写 data.json）
+    QuickBoxIconPickerForm.cs               主界面「更换图标…」用的 WinForms 图标库选择框
+    QuickBoxInstalledAppsForm.cs            「识别本机已安装应用」对话框（WinForms，勾选 / 搜索 / 选分组 / 批量导入）
+    icons/ / app.png                        自带 500 个图标与小窗 Logo（发布时拷到 exe 旁边）
+  Program.cs / App.cs     程序入口、单实例、托盘与主循环（串起两个功能区）
+  Settings.cs / SettingsForm.cs   配置读写与主界面外壳（顶部分板块：VBE 补全 / 快捷收纳盒）
+  Native.cs / Sqlite.cs / AutoStart.cs / IconAssets.cs / InfoBox.cs / UiTheme.cs / TrayPin.cs   两边共用的基础设施
 settings.example.ini   配置模板
 build.bat / run-cs.bat / stop-cs.bat
 性能开销清单.md         CPU / 内存开销的逐项账目
 ```
+
+注：目录只是源码存放位置的划分，两个功能区仍在同一个程序集里，C# 命名空间保持 `VbeComplete` / `QuickBox` 不变。
 
 关键分层：键盘钩子线程只做纯字符串判断（一次 COM 都不许碰），补全逻辑在 UI 线程上
 通过 COM 读 VBE 快照，候选窗是自绘的无焦点窗口（不抢焦点、不打断输入）。

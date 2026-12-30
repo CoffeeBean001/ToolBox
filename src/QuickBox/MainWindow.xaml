@@ -4,7 +4,7 @@
         Title="快捷收纳盒"
         Width="1000" Height="680"
         WindowStyle="None" AllowsTransparency="True" Background="#01000000"
-        ResizeMode="NoResize" ShowInTaskbar="False"
+        ResizeMode="NoResize" ShowInTaskbar="True"
         WindowStartupLocation="CenterScreen"
         FontFamily="Microsoft YaHei UI"
         TextOptions.TextFormattingMode="Display"

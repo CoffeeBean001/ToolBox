@@ -51,6 +51,9 @@ namespace QuickBox
             LogoImage.Source = IconService.LoadBitmap("app.png", 128);
             EmptyImage.Source = IconService.LoadBitmap("icons/inbox.png", 128)
                                 ?? IconService.LoadBitmap("app.png", 128);
+            // 窗口显示在任务栏时用的图标（收纳盒打开期间在任务栏出现，收起后消失）
+            var windowIcon = IconService.LoadBitmap("app.png", 64);
+            if (windowIcon != null) Icon = windowIcon;
 
             Loaded += OnLoaded;
             Closing += OnClosing;
