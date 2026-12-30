@@ -3,7 +3,7 @@
 // 键名完全一致 —— 对不上时界面勾了不生效，而界面上看起来明明勾着，最难查。
 // 全部现读：用户在设置里改完，下一次按键就得听新的。
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal static class Switches
     {

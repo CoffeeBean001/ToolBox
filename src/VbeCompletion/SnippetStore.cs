@@ -1,13 +1,13 @@
 // 代码片段库：SQLite 两列表（title 主键 + code），外加标题模糊匹配。
 // ★这是 C# 版自己的库 `snippets-cs.db`。
 // 表结构：snippets(title TEXT PRIMARY KEY, code TEXT NOT NULL) —— 刻意不加 id：标题天然唯一。
-// 不碰 COM、不碰 WinForms，全是纯数据操作，能被 --snipetest 单独验证（见 tests\VbeComplete.Tests）。
+// 不碰 COM、不碰 WinForms，全是纯数据操作，能被 --snipetest 单独验证（见 tests\ToolBox.Tests）。
 
 using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace VbeComplete
+namespace ToolBox
 {
     /// <summary>一条片段 + 当前搜索词在标题上的命中下标（高亮用）。</summary>
     internal sealed class SnippetHit

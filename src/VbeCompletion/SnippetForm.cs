@@ -8,7 +8,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal sealed class SnippetForm : Form
     {

@@ -9,7 +9,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VbeComplete
+namespace ToolBox
 {
     /// <summary>钩子要接管的组合键对应的动作。</summary>
     internal enum HotkeyAction

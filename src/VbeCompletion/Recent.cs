@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal sealed class Recent
     {

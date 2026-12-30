@@ -12,7 +12,7 @@
 //   DispCol(i) 给的是"字符 i **之前**"的列 —— 想落在字符 i 的**后面**要 DispCol(i+1)。
 //   （补括号时就是这个差别：写成 DispCol(end0) 会停在 `(` 左边 `Split|()`。）
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal readonly struct CaretMapper
     {

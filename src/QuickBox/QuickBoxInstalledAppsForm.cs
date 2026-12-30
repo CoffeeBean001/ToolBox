@@ -12,7 +12,7 @@ using System.Windows.Forms;
 using QuickBox.Models;
 using QuickBox.Services;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal sealed class InstalledAppsForm : Form
     {

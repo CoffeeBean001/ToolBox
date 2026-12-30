@@ -9,11 +9,11 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal static class IconAssets
     {
-        private const string ResourceName = "VbeComplete.app.ico";
+        private const string ResourceName = "ToolBox.app.ico";
 
         // 按尺寸缓存，且永不替换已交出去的实例：托盘 / 窗口 / 片段窗都直接拿这里的
         // 引用（它们不 Dispose 图标），替换或释放旧值会让正在显示的图标变成已释放对象，

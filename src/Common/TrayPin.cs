@@ -6,7 +6,7 @@
 using System;
 using Microsoft.Win32;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal static class TrayPin
     {

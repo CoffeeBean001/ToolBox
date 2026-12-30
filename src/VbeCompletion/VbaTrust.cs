@@ -11,7 +11,7 @@ using System.IO;
 using System.Text;
 using Microsoft.Win32;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal static class VbaTrust
     {

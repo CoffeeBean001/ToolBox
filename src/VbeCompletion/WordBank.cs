@@ -6,7 +6,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VbeComplete
+namespace ToolBox
 {
     /// <summary>词库里的一行。关键字用 WantsSpace，函数/类型用 Kind + WantsParens。</summary>
     internal sealed class WordEntry

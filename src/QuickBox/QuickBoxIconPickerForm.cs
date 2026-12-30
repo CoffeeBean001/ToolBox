@@ -11,7 +11,7 @@ using System.Linq;
 using System.Windows.Forms;
 using QuickBox.Services;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal sealed class QuickBoxIconPickerForm : Form
     {

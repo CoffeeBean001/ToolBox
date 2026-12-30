@@ -1,25 +1,25 @@
 // 开机自启：在 HKCU\...\Run 下登记一个值（免 UAC、可逆）。
 // 注册表是"结果"、autostart.txt 是"意图"：每次启动按意图修一遍注册表，
 // 换目录、被清理软件动过都能自愈。
-// 删除前一律过 IsOurCommand —— 历史值名（`VbeComplete`）要清，但绝不误删别家的同名值。
+// 删除前一律过 IsOurCommand —— 历史值名（`ToolBox`）要清，但绝不误删别家的同名值。
 
 using System;
 using System.Collections.Generic;
 using System.IO;
 using Microsoft.Win32;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal static class AutoStart
     {
         private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
         /// <summary>当前使用的值名。</summary>
-        private const string ValueName = "VbeComplete-CS";
+        private const string ValueName = "ToolBox";
 
-        /// <summary>另外两个可能存在的值名 —— 清理 / 识别时一并算作"我们自己"，
-        /// 免得换过名字的旧登记项被漏掉、在注册表里留两条。</summary>
-        private static readonly string[] LegacyNames = { "VbeComplete" };
+        /// <summary>历史值名 —— 清理 / 识别时一并算作"我们自己"，
+        /// 免得改名或换目录后旧登记项被漏掉、在注册表里留两条。</summary>
+        private static readonly string[] LegacyNames = { "ToolBox-CS", "VbeComplete-CS", "VbeComplete" };
 
         private const string StateFile = "autostart.txt";
 
@@ -46,7 +46,7 @@ namespace VbeComplete
         }
 
         /// <summary>
-        /// 当前进程的真实 exe 路径。单文件发布时 `ProcessPath` 就是 `dist\VbeComplete.exe`；
+        /// 当前进程的真实 exe 路径。单文件发布时 `ProcessPath` 就是 `dist\ToolBox.exe`；
         /// 极端情况下取不到，退回 `Application.ExecutablePath`（apphost 路径）。
         /// </summary>
         public static string ExePath()
@@ -90,7 +90,7 @@ namespace VbeComplete
         /// 这条注册表值是不是"我们这份 exe"的。判据分两级：
         ///   1) 同目录、同名 → 一定是；
         ///   2) 不同目录但那个文件已经不在了 → 是当年登记后挪走/删掉的失效项，也算。
-        /// 只看文件名不够：别家可能也有个 VbeComplete.exe，那种文件还在的不许动。
+        /// 只看文件名不够：别家可能也有个 ToolBox.exe，那种文件还在的不许动。
         /// </summary>
         internal static bool IsOurCommand(string value)
         {
@@ -98,8 +98,9 @@ namespace VbeComplete
             if (string.IsNullOrEmpty(exe)) return false;
             string me = ExePath();
             if (string.IsNullOrEmpty(me)) return false;
-            if (!string.Equals(Path.GetFileName(exe), Path.GetFileName(me),
-                               StringComparison.OrdinalIgnoreCase))
+            string name = Path.GetFileName(exe);
+            if (!string.Equals(name, Path.GetFileName(me), StringComparison.OrdinalIgnoreCase) &&
+                !name.Equals("VbeComplete.exe", StringComparison.OrdinalIgnoreCase))
                 return false;
             if (SameDir(exe, me)) return true;
             try { return !File.Exists(exe); } catch { return false; }

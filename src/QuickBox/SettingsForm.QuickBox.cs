@@ -12,7 +12,7 @@ using System.Windows.Forms;
 using QuickBox.Models;
 using QuickBox.Services;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal sealed partial class SettingsForm
     {
@@ -171,7 +171,7 @@ namespace VbeComplete
                 Dock = DockStyle.Fill, AutoSize = true, WrapContents = true,
                 BackColor = UiTheme.Body, Margin = new Padding(0, 4, 0, 0),
             };
-            var hint = UiTheme.Label("开机自启跟随 VbeComplete 托盘的全局设置", UiTheme.Muted, _descFont);
+            var hint = UiTheme.Label("开机自启跟随小工具集合托盘的全局设置", UiTheme.Muted, _descFont);
             hint.Margin = new Padding(0, 7, 0, 0);
             options.Controls.Add(hint);
             grid.Controls.Add(options, 0, 5);

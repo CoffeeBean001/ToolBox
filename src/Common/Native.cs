@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal static class Native
     {

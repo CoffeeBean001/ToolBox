@@ -7,7 +7,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal static class UiTheme
     {

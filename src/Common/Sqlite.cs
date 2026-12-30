@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal sealed class SqliteDb : IDisposable
     {

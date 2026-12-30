@@ -55,7 +55,7 @@
                 </StackPanel>
 
                 <Grid Grid.Row="2" Margin="22,10,18,16">
-                    <Button Content="退出 VbeComplete" Style="{StaticResource GhostButton}" Width="126" Height="32"
+                    <Button Content="退出小工具集合" Style="{StaticResource GhostButton}" Width="126" Height="32"
                             HorizontalAlignment="Left" Foreground="{StaticResource DangerBrush}"
                             Click="Exit_Click" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

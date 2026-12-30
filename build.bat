@@ -7,7 +7,7 @@ echo [build] compiling...
 dotnet publish -c Release -r win-x64 --self-contained false -o ..\dist
 if errorlevel 1 goto fail
 echo.
-echo [build] done: %~dp0dist\VbeComplete.exe
+echo [build] done: %~dp0dist\ToolBox.exe
 goto end
 :fail
 echo.

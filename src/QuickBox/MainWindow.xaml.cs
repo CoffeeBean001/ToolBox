@@ -1222,12 +1222,12 @@ namespace QuickBox
         {
             using (Modal())
             {
-                VbeComplete.InstalledAppsForm? form = null;
+                ToolBox.InstalledAppsForm? form = null;
                 try
                 {
                     var helper = new WindowInteropHelper(this);
                     var owner = new Win32Owner(helper.Handle);
-                    form = new VbeComplete.InstalledAppsForm(_data, _currentGroupId);
+                    form = new ToolBox.InstalledAppsForm(_data, _currentGroupId);
                     var result = form.ShowDialog(owner);
                     int added = form.AddedCount;
                     int skipped = form.SkippedCount;

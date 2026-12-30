@@ -4,14 +4,14 @@ using System;
 using System.Threading;
 using System.Windows.Forms;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal static partial class Program
     {
         private static Mutex _mutex;
 
         /// <summary>已经有一份在跑时，用它叫那一份把托盘图标提示出来。</summary>
-        public const string ShowEventName = @"Local\VbeComplete_CSharp_v1_show";
+        public const string ShowEventName = @"Local\ToolBox_SingleInstance_v1_show";
 
         [STAThread]
         private static int Main(string[] args)
@@ -22,7 +22,7 @@ namespace VbeComplete
                 // WinExe 没有控制台，用户只看到"双击没反应" —— 至少把原因摆出来
                 try
                 {
-                    MessageBox.Show("启动失败：" + e.Message, "VbeComplete",
+                    MessageBox.Show("启动失败：" + e.Message, "小工具集合",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 catch { }
@@ -60,7 +60,7 @@ namespace VbeComplete
             {
                 Console.WriteLine("未知开关：" + args[0]);
                 Console.WriteLine(
-                    "用法：VbeComplete.exe [开关]\r\n" +
+                    "用法：ToolBox.exe [开关]\r\n" +
                     "  （不带参数 = 正常启动）\r\n" +
                     "  --settings    正常启动，并直接打开设置窗口\r\n");
                 return 2;
@@ -68,7 +68,7 @@ namespace VbeComplete
 
             // 单实例：同名互斥体已经存在就说明有一份在跑。
             bool created;
-            _mutex = new Mutex(true, "VbeComplete_CSharp_v1", out created);
+            _mutex = new Mutex(true, "ToolBox_SingleInstance_v1", out created);
             if (!created)
             {
                 // 只退出是不够的 —— 用户看到的就是"双击了，什么都没发生"。

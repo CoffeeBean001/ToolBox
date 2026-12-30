@@ -12,7 +12,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal sealed class App : ApplicationContext
     {
@@ -295,7 +295,7 @@ namespace VbeComplete
             string first = Path.Combine(Settings.Home, "firstrun.txt");
             if (!File.Exists(first))
             {
-                ShowBalloon("VbeComplete 已启动",
+                ShowBalloon("小工具集合已启动",
                     "没有主窗口：图标在右下角托盘里（若看不到，点一下任务栏的 ^ ，把它拖到外面即可常驻）。\r\n"
                     + "右键那个图标可以开关「开机自动启动」或退出。");
                 try { File.WriteAllText(first, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")); } catch { }
@@ -365,10 +365,10 @@ namespace VbeComplete
                             // 必须回 UI 线程碰 NotifyIcon
                             if (_disp.InvokeRequired)
                                 _disp.BeginInvoke((Action)(() => ShowBalloon(
-                                    "VbeComplete 已经在运行",
+                                    "小工具集合已经在运行",
                                     "不用再启动一次。图标在右下角托盘的溢出区里，右键可以退出。")));
                             else
-                                ShowBalloon("VbeComplete 已经在运行",
+                                ShowBalloon("小工具集合已经在运行",
                                     "不用再启动一次。图标在右下角托盘的溢出区里，右键可以退出。");
                         }
                         catch { return; }
@@ -388,7 +388,7 @@ namespace VbeComplete
             try
             {
                 var menu = new ContextMenuStrip();
-                var title = new ToolStripMenuItem("VbeComplete · VBA 补全（C# 版）") { Enabled = false };
+                var title = new ToolStripMenuItem("小工具集合 · ToolBox") { Enabled = false };
                 menu.Items.Add(title);
                 menu.Items.Add(new ToolStripSeparator());
                 menu.Items.Add("设置…", null, (s, e) => OpenSettings(0));
@@ -448,7 +448,7 @@ namespace VbeComplete
                     // 一定要用自己的图标：SystemIcons.Application 是一张通用的"空白窗口"，
                     // 在托盘里跟十几个程序长得一模一样，用户根本找不到。
                     Icon = IconAssets.Tray(),
-                    Text = "VbeComplete · VBA 补全（C# 版）",
+                    Text = "小工具集合 · ToolBox",
                     Visible = true,
                     ContextMenuStrip = menu,
                 };
@@ -516,7 +516,7 @@ namespace VbeComplete
             int vk = (int)kb.vkCode;
 
             // ---- 收纳盒（WPF 窗口）的 Esc 兜底 ----
-            // 合并进 VbeComplete 后，收纳盒窗口跑在 WinForms 的消息循环上：中文输入法 /
+            // 合并进 ToolBox 后，收纳盒窗口跑在 WinForms 的消息循环上：中文输入法 /
             // 消息泵会把发往 WPF 窗口的 Esc keydown 直接吃掉（窗口过程只收得到 keyup），
             // WPF 的 PreviewKeyDown 一次都不会触发。所以在系统级钩子上补一道：
             // 前台正是收纳盒主窗口、按的是裸 Esc ⇒ 转给收纳盒（分组里返回主界面 / 主界面隐藏）。

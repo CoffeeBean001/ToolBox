@@ -1,7 +1,7 @@
 // 自动生成的表，请勿手工编辑。
 // 两边必须逐字一致：这是"词库里有什么"的唯一事实来源。
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal static class BuiltinTables
     {

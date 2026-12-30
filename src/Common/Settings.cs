@@ -9,44 +9,46 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal static class Settings
     {
-        public const string PREFIX = "VBECOMPLETE_";
+        public const string PREFIX = "TOOLBOX_";
+        private const string LegacyPrefix = "VBECOMPLETE_";
 
         private static readonly Dictionary<string, string> _ini =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         private static string _home;
         private static string _lastError = "";
 
-        /// <summary>项目根目录（含 settings.ini / wordbank 的那个目录）。</summary>
+        /// <summary>
+        /// 运行时数据目录（settings.ini / 词库 .db / recent.json 所在目录）。
+        /// 默认就是 exe 所在目录（如 dist\），不再向上找仓库根目录，
+        /// 避免词库、recent.json 等运行数据散落在源码根目录。
+        /// </summary>
         public static string Home
         {
             get
             {
                 if (_home != null) return _home;
-                string env = Environment.GetEnvironmentVariable(PREFIX + "HOME");
+                string env = ReadEnvPrefixed("HOME");
                 if (!string.IsNullOrEmpty(env) && Directory.Exists(env)) { _home = env; return _home; }
-                // 从 exe 所在目录向上最多找 8 层，落在含 settings.example.ini 的目录上
-                var dir = new DirectoryInfo(AppContext.BaseDirectory);
-                for (int i = 0; i < 8 && dir != null; i++, dir = dir.Parent)
-                {
-                    if (File.Exists(Path.Combine(dir.FullName, "settings.example.ini")))
-                    {
-                        _home = dir.FullName;
-                        return _home;
-                    }
-                }
                 _home = AppContext.BaseDirectory;
                 return _home;
             }
         }
 
-        /// <summary>settings.ini 的实际路径（环境变量 VBECOMPLETE_SETTINGS 优先）。</summary>
+        private static string ReadEnvPrefixed(string suffix)
+        {
+            string v = Environment.GetEnvironmentVariable(PREFIX + suffix);
+            if (string.IsNullOrEmpty(v)) v = Environment.GetEnvironmentVariable(LegacyPrefix + suffix);
+            return v;
+        }
+
+        /// <summary>settings.ini 的实际路径（环境变量 TOOLBOX_SETTINGS 优先，兼容旧 VBECOMPLETE_SETTINGS）。</summary>
         public static string IniPath()
         {
-            string path = Environment.GetEnvironmentVariable(PREFIX + "SETTINGS");
+            string path = ReadEnvPrefixed("SETTINGS");
             return string.IsNullOrEmpty(path) ? Path.Combine(Home, "settings.ini") : path;
         }
 
@@ -291,7 +293,7 @@ namespace VbeComplete
         {
             // 顺序必须与文件头声明的一致：环境变量 > settings.ini > 默认值。
             // 反过来写 ini 先，env 就永远盖不住 ini —— 想临时换库根本换不动。
-            string v = Environment.GetEnvironmentVariable(PREFIX + key);
+            string v = ReadEnvPrefixed(key);
             if (!string.IsNullOrEmpty(v)) return v;
             // 也认不带前缀的环境变量（老用户的 set AUTO_SPACE=1）
             v = Environment.GetEnvironmentVariable(key);

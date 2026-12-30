@@ -7,7 +7,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal static class VbaBuiltins
     {

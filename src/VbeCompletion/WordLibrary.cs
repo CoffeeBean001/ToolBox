@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal sealed class WordLibrary
     {
@@ -238,7 +238,7 @@ namespace VbeComplete
                 string p = Path.Combine(Settings.Home, "词库说明.txt");
                 if (File.Exists(p)) return;
                 var sb = new StringBuilder();
-                sb.AppendLine("VbeComplete 的词库说明");
+                sb.AppendLine("小工具集合的词库说明");
                 sb.AppendLine("=================================");
                 sb.AppendLine();
                 sb.AppendLine("**推荐：不用碰这两个文件**。托盘右键 →「添加关键字 / 函数…」（或「设置…」→ 词库），");

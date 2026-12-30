@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Input;
 using QuickBox.Models;
 using QuickBox.Services;
-using VbeComplete;
+using ToolBox;
 
 namespace QuickBox.Views
 {

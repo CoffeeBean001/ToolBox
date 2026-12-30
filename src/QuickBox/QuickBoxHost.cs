@@ -1,10 +1,10 @@
-// 快捷收纳盒（原 QuickBox）的宿主：把 WPF 界面挂进 VbeComplete 的 WinForms 主循环。
+// 快捷收纳盒（原 QuickBox）的宿主：把 WPF 界面挂进 ToolBox 的 WinForms 主循环。
 //
 // · 原 QuickBox 的全局热键仍然是自己注册的 Ctrl+X；独立进程、独立托盘、独立开机自启
 //   合并后统一由这里接管：
 //     - 热键在隐藏的 WinForms 消息窗口上注册（无需先创建 WPF 窗口，启动即可用）；
-//     - 不单独占用托盘：收纳盒只由 Ctrl+X 唤出，托盘仍是 VbeComplete 自己的那一枚；
-//     - 开机自启共用 VbeComplete 自己的 AutoStart；
+//     - 不单独占用托盘：收纳盒只由 Ctrl+X 唤出，托盘仍是 ToolBox 自己的那一枚；
+//     - 开机自启共用 ToolBox 自己的 AutoStart；
 //     - WPF 窗口按需创建，隐藏后照旧回收工作集。
 // · 数据目录沿用 %AppData%\QuickBox（data.json / data\icons），老用户数据直接可见。
 
@@ -16,7 +16,7 @@ using Microsoft.Win32;
 using QuickBox.Models;
 using QuickBox.Services;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal sealed class QuickBoxHost : IDisposable
     {
@@ -32,10 +32,10 @@ namespace VbeComplete
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
-        /// <summary>设置窗口里的「退出程序」回调，由 VbeComplete.App 注入。</summary>
+        /// <summary>设置窗口里的「退出程序」回调，由 ToolBox.App 注入。</summary>
         internal static Action ExitRequested { get; set; }
 
-        /// <summary>收纳盒显示之前先收掉 VbeComplete 自己的候选窗（由 App 注入）。</summary>
+        /// <summary>收纳盒显示之前先收掉 ToolBox 自己的候选窗（由 App 注入）。</summary>
         internal Action BeforeToggle { get; set; }
 
         private System.Windows.Application _wpf;
@@ -67,11 +67,11 @@ namespace VbeComplete
             // 包一层的话加载时父级还没挂上，StaticResource 解析成 UnsetValue，控件一画就抛。
             _wpf.Resources.MergedDictionaries.Add(new ResourceDictionary
             {
-                Source = new Uri("pack://application:,,,/VbeComplete;component/QuickBox/Themes/Colors.xaml", UriKind.Absolute)
+                Source = new Uri("pack://application:,,,/ToolBox;component/QuickBox/Themes/Colors.xaml", UriKind.Absolute)
             });
             _wpf.Resources.MergedDictionaries.Add(new ResourceDictionary
             {
-                Source = new Uri("pack://application:,,,/VbeComplete;component/QuickBox/Themes/Controls.xaml", UriKind.Absolute)
+                Source = new Uri("pack://application:,,,/ToolBox;component/QuickBox/Themes/Controls.xaml", UriKind.Absolute)
             });
             _wpf.DispatcherUnhandledException += (s, e) =>
             {
@@ -82,7 +82,7 @@ namespace VbeComplete
             _hotkeyWin = new HotkeyWindow(this);
             _hotkeyWin.CreateHandle(new System.Windows.Forms.CreateParams
             {
-                Caption = "VbeComplete.QuickBox.Hotkey"
+                Caption = "ToolBox.QuickBox.Hotkey"
             });
             _hotkeyRegistered = RegisterHotKey(_hotkeyWin.Handle, HotkeyId, MOD_CONTROL | MOD_NOREPEAT, VK_X);
             if (!_hotkeyRegistered)
@@ -165,7 +165,7 @@ namespace VbeComplete
         /// 钩子线程调用（不碰任何 WPF 对象，只读 IntPtr + 纯 Win32）：
         /// 主窗口正显示且在前台、按的是裸 Esc ⇒ 转回 UI 线程执行「返回主界面 / 隐藏」。
         ///
-        /// 为什么要在钩子里兜这一下：合并进 VbeComplete 后窗口跑在 WinForms 的消息循环上，
+        /// 为什么要在钩子里兜这一下：合并进 ToolBox 后窗口跑在 WinForms 的消息循环上，
         /// 中文输入法或消息泵会把发往 WPF 窗口的 Esc keydown 吃掉（WndProc 只收得到 keyup），
         /// WPF 的 PreviewKeyDown 一次都不会触发；只有走系统级钩子才不依赖它。
         /// 弹窗（新建分组 / 重命名等）是独立的前台窗口，句柄对不上，不会误吞它们的 Esc。

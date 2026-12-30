@@ -8,7 +8,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal sealed class Snapshot
     {

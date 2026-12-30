@@ -6,7 +6,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace VbeComplete
+namespace ToolBox
 {
     /// <summary>一次匹配的结果。Positions 是命中字符的下标（升序）。</summary>
     internal struct FuzzyHit

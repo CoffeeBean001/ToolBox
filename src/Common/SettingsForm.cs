@@ -16,7 +16,7 @@ using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace VbeComplete
+namespace ToolBox
 {
     internal sealed partial class SettingsForm : Form
     {
@@ -98,7 +98,7 @@ namespace VbeComplete
             _onQuickBoxChanged = onQuickBoxChanged;
             _onOpenQuickBox = onOpenQuickBox;
 
-            Text = "VbeComplete 设置";
+            Text = "小工具集合 设置";
             try { Icon = IconAssets.Window(); } catch { }
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = UiTheme.Body;
@@ -162,7 +162,7 @@ namespace VbeComplete
             };
             var brand = new Label
             {
-                Text = "VbeComplete",
+                Text = "ToolBox",
                 AutoSize = true,
                 Font = _boldFont,
                 ForeColor = UiTheme.Accent,
